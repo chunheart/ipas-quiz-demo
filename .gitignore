@@ -1,0 +1,10 @@
+# Python 產生的快取
+__pycache__/
+*.pyc
+
+# SQLite database（由初始化腳本產生）
+ipas_exam/ipas.db
+
+# 編輯器 / 作業系統雜項
+.vscode/
+.DS_Store

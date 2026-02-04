@@ -1,0 +1,4 @@
+# 本專案執行時需要安裝的 Python 套件
+# Install with: pip install -r requirements.txt
+flask
+requests

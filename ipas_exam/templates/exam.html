@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>IPAS 刷題系統(示範版)</title>
+<style>
+body {
+    font-family: "Microsoft JhengHei";
+    background: #f5f7fa;
+    padding: 40px;
+}
+.card {
+    background: #ffffff;
+    padding: 24px;
+    max-width: 1000px;
+    margin: auto;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.1);
+}
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    font-size: 16px;
+}
+.correct { color: green; font-weight: bold; }
+.wrong { color: red; font-weight: bold; }
+.small { color: #555; font-size: 14px; }
+.empty { color: #888; font-style: italic; margin: 12px 0; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h2>📘 IPAS 隨機刷題系統</h2>
+
+<form method="get">
+<select name="subject" onchange="this.form.submit()">
+    <option value="">全部科目</option>
+    <option value="資訊安全管理概論" {% if subject == '資訊安全管理概論' %}selected{% endif %}>
+        資訊安全管理概論
+    </option>
+    <option value="資訊安全技術概論" {% if subject == '資訊安全技術概論' %}selected{% endif %}>
+        資訊安全技術概論
+    </option>
+</select>
+</form>
+
+<!-- ================= 題目區 ================= -->
+{% if q %}
+<p style="font-size:18px; font-weight:bold; margin-bottom:16px;">
+    {{ q[1] }}
+</p>
+
+<form method="post">
+    <input type="hidden" name="qid" value="{{ q[0] }}">
+
+    <button name="answer" value="A">A. {{ q[2] }}</button>
+    <button name="answer" value="B">B. {{ q[3] }}</button>
+    <button name="answer" value="C">C. {{ q[4] }}</button>
+    <button name="answer" value="D">D. {{ q[5] }}</button>
+</form>
+
+{% else %}
+<p class="empty">⚠️ 目前沒有題目可以顯示，請確認題庫或稍後再試。</p>
+{% endif %}
+
+<!-- ================= 作答結果 ================= -->
+{% if result %}
+<hr>
+
+{% if result == "correct" %}
+<p class="correct">✅ 答對了</p>
+{% else %}
+<p class="wrong">❌ 答錯了</p>
+<p class="small">正確答案：{{ correct_answer }}</p>
+{% endif %}
+
+<p class="small">解析：{{ note if note else "（暫無解析）" }}</p>
+
+<form method="get">
+    <input type="hidden" name="subject" value="{{ subject }}">
+    <input type="hidden" name="next" value="1">
+    <button type="submit">➡ 下一題</button>
+</form>
+{% endif %}
+
+<!-- ================= 統計 ================= -->
+<hr>
+
+<!-- 🔄 重置作答紀錄 -->
+<form method="post" action="/reset"
+      onsubmit="return confirm('確定要清空所有作答紀錄嗎？此動作無法復原');"
+      style="margin-bottom:20px;">
+  <button type="submit"
+          style="
+            background:#f44336;
+            color:white;
+            border:none;
+            padding:10px 20px;
+            border-radius:6px;
+            cursor:pointer;
+          ">
+    🔄 重置作答紀錄
+  </button>
+</form>
+
+<h3>📊 作答統計</h3>
+
+{% if stats %}
+<table>
+<tr><th>科目</th><th>作答數</th><th>錯題數</th></tr>
+{% for s in stats %}
+<tr>
+  <td>{{ s.subject }}</td>
+  <td>{{ s.total }}</td>
+  <td>{{ s.wrong }}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p class="empty">尚無作答紀錄</p>
+{% endif %}
+
+<!-- ================= 錯題 ================= -->
+<hr>
+<h3>❌ 最近錯題</h3>
+
+{% if wrong_list %}
+<table>
+<tr>
+<th>題目</th>
+<th>你的答案</th>
+<th>正確答案</th>
+<th>科目</th>
+</tr>
+{% for w in wrong_list %}
+<tr>
+  <td>{{ w.question }}</td>
+  <td>{{ w.user_answer }}</td>
+  <td>{{ w.correct_answer }}</td>
+  <td>{{ w.subject }}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p class="empty">目前沒有錯題 🎉</p>
+{% endif %}
+
+</div>
+</body>
+</html>
